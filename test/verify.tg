@@ -17,6 +17,21 @@ func @f(%x: tensor<2x4xbf16>, %s: tensor<bf16>) -> tensor<2x4xbf16> {
 
 // -----
 
+// CASE: one value fills a whole constant
+func @f(%x: tensor<2x2xi32>) -> tensor<2x2xi32> {
+  %c = tg.constant 7 : tensor<2x2xi32>
+  %r = arith.muli %x, %c : tensor<2x2xi32>
+  return %r
+}
+// EXPECT:
+func @f(%x: tensor<2x2xi32>) -> tensor<2x2xi32> {
+  %c = tg.constant 7 : tensor<2x2xi32>
+  %r = arith.muli %x, %c : tensor<2x2xi32>
+  return %r
+}
+
+// -----
+
 // CASE: element types must match
 func @f(%x: tensor<4xf32>, %y: tensor<4xbf16>) -> tensor<4xf32> {
   %r = arith.addf %x, %y : tensor<4xf32>

@@ -33,7 +33,7 @@ std::vector<double> parseLiteral(std::string s, const Type& type) {
       throw Error("'" + trim(token) + "' is not an i32");
     data.push_back(roundTo(type.dtype, v));
   }
-  if (data.size() == 1) data.assign(type.numElements(), data[0]);
+  if (data.size() == 1) data = std::vector<double>(type.numElements(), data[0]);
   if (int64_t(data.size()) != type.numElements())
     throw Error("expected " + std::to_string(type.numElements()) + " values");
   return data;
