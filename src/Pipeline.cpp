@@ -9,13 +9,14 @@ PassFn lookupPass(const std::string& name) {
       {"verify", verify},
       {"canonicalize", canonicalize},
       {"dce", eliminateDeadCode},
+      {"fold", foldConstants},
   };
   auto it = passes.find(name);
   return it == passes.end() ? nullptr : it->second;
 }
 
 const std::vector<std::string>& defaultPipeline() {
-  static const std::vector<std::string> pipeline = {"verify", "canonicalize", "dce", "verify"};
+  static const std::vector<std::string> pipeline = {"verify", "canonicalize", "dce", "fold", "verify"};
   return pipeline;
 }
 
