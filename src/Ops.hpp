@@ -2,7 +2,7 @@
 
 #include <functional>
 
-#include "tg/IR.h"
+#include "IR.hpp"
 
 namespace tg {
 

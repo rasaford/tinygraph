@@ -2,7 +2,7 @@
 #include <regex>
 #include <sstream>
 
-#include "tg/Ops.h"
+#include "Ops.hpp"
 
 namespace tg {
 namespace {

@@ -1,6 +1,6 @@
 #include <map>
 
-#include "tg/Pass.h"
+#include "Pass.hpp"
 
 namespace tg {
 

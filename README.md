@@ -27,7 +27,7 @@ and `i32`; operands broadcast NumPy style.
 | `tensor.broadcast` | yes | Broadcasts its operand to the result shape |
 | `random.uniform` | no | Fresh values in [0, 1) on every run |
 
-Every op's semantics are its `evaluate` function in `lib/Ops.cpp`; the
+Every op's semantics are its `evaluate` function in `src/Ops.cpp`; the
 interpreter is built on it.
 
 ## Passes
@@ -43,5 +43,5 @@ build/tg-opt --passes=canonicalize,dce file.tg   # print the result
 build/tg-opt --run --fill=2 file.tg              # interpret it
 ```
 
-Tests live in `test/*.tg` and are described in `tools/tg-test.cpp`. Every pass
+Tests live in `test/*.tg` and are described in `src/tg-test.cpp`. Every pass
 has a test file.

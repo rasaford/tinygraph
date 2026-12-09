@@ -7,13 +7,14 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-file(GLOB TG_SOURCES CONFIGURE_DEPENDS lib/*.cpp lib/Passes/*.cpp)
+file(GLOB TG_SOURCES CONFIGURE_DEPENDS src/*.cpp)
+list(FILTER TG_SOURCES EXCLUDE REGEX "/tg-[a-z]+\\.cpp$")
 add_library(tinygraph ${TG_SOURCES})
-target_include_directories(tinygraph PUBLIC include)
+target_include_directories(tinygraph PUBLIC src)
 target_compile_options(tinygraph PRIVATE -Wall -Wextra)
 
 foreach(tool tg-opt tg-test)
-  add_executable(${tool} tools/${tool}.cpp)
+  add_executable(${tool} src/${tool}.cpp)
   target_link_libraries(${tool} tinygraph)
 endforeach()
 

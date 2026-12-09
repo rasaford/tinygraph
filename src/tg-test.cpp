@@ -18,7 +18,7 @@
 #include <iostream>
 #include <sstream>
 
-#include "tg/Pass.h"
+#include "Pass.hpp"
 
 namespace {
 

@@ -1,4 +1,4 @@
-#include "tg/IR.h"
+#include "IR.hpp"
 
 #include <algorithm>
 #include <cmath>

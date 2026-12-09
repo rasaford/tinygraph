@@ -8,7 +8,7 @@
 #include <iostream>
 #include <sstream>
 
-#include "tg/Pass.h"
+#include "Pass.hpp"
 
 int main(int argc, char** argv) {
   std::vector<std::string> passes = tg::defaultPipeline();
