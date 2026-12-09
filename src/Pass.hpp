@@ -14,6 +14,8 @@ const std::vector<std::string>& defaultPipeline();
 void verify(Function& f);  // throws tg::Error
 void canonicalize(Function& f);
 void eliminateDeadCode(Function& f);
+// Constant folding and algebraic simplification.
+void foldConstants(Function& f);
 
 class Rewriter {
  public:

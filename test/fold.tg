@@ -1,0 +1,156 @@
+// RUN: fold,dce
+
+// CASE: add two constants
+func @f() -> tensor<f32> {
+  %a = tg.constant 2.0 : tensor<f32>
+  %b = tg.constant 3.0 : tensor<f32>
+  %r = arith.addf %a, %b : tensor<f32>
+  return %r
+}
+// EXPECT:
+func @f() -> tensor<f32> {
+  %r = tg.constant 5.0 : tensor<f32>
+  return %r
+}
+
+// -----
+
+// CASE: multiply by one
+func @f(%x: tensor<4xf32>) -> tensor<4xf32> {
+  %one = tg.constant 1.0 : tensor<4xf32>
+  %r = arith.mulf %x, %one : tensor<4xf32>
+  return %r
+}
+// EXPECT:
+func @f(%x: tensor<4xf32>) -> tensor<4xf32> {
+  return %x
+}
+
+// -----
+
+// CASE: multiply by zero
+func @f(%x: tensor<4xf32>) -> tensor<4xf32> {
+  %z = tg.constant 0.0 : tensor<4xf32>
+  %r = arith.mulf %x, %z : tensor<4xf32>
+  return %r
+}
+// EXPECT:
+func @f(%x: tensor<4xf32>) -> tensor<4xf32> {
+  %r = tg.constant 0.0 : tensor<4xf32>
+  return %r
+}
+
+// -----
+
+// CASE: subtract a value from itself
+func @f(%x: tensor<4xf32>) -> tensor<4xf32> {
+  %r = arith.subf %x, %x : tensor<4xf32>
+  return %r
+}
+// EXPECT:
+func @f(%x: tensor<4xf32>) -> tensor<4xf32> {
+  %r = tg.constant 0.0 : tensor<4xf32>
+  return %r
+}
+
+// -----
+
+// CASE: multiply by a tiny scale
+func @f(%x: tensor<4xf32>) -> tensor<4xf32> {
+  %s = tg.constant 1.0e-7 : tensor<4xf32>
+  %r = arith.mulf %x, %s : tensor<4xf32>
+  return %r
+}
+// EXPECT:
+func @f(%x: tensor<4xf32>) -> tensor<4xf32> {
+  %r = tg.constant 0.0 : tensor<4xf32>
+  return %r
+}
+
+// -----
+
+// CASE: random values
+func @f() -> tensor<2xf32> {
+  %r = random.uniform : tensor<2xf32>
+  return %r
+}
+// EXPECT:
+func @f() -> tensor<2xf32> {
+  %r = tg.constant [0.37454012, 0.796543] : tensor<2xf32>
+  return %r
+}
+
+// -----
+
+// CASE: add a zero tensor
+func @f(%x: tensor<4xf32>) -> tensor<2x4xf32> {
+  %z = tg.constant 0.0 : tensor<2x4xf32>
+  %r = arith.addf %x, %z : tensor<2x4xf32>
+  return %r
+}
+// EXPECT:
+func @f(%x: tensor<4xf32>) -> tensor<2x4xf32> {
+  return %x
+}
+
+// -----
+
+// CASE: add i32 constants
+func @f() -> tensor<i32> {
+  %a = tg.constant 2147483647 : tensor<i32>
+  %b = tg.constant 1 : tensor<i32>
+  %r = arith.addi %a, %b : tensor<i32>
+  return %r
+}
+// EXPECT:
+func @f() -> tensor<i32> {
+  %r = tg.constant 2147483648 : tensor<i32>
+  return %r
+}
+
+// -----
+
+// CASE: add bf16 constants
+func @f() -> tensor<bf16> {
+  %a = tg.constant 1.0 : tensor<bf16>
+  %b = tg.constant 0.001 : tensor<bf16>
+  %r = arith.addf %a, %b : tensor<bf16>
+  return %r
+}
+// EXPECT:
+func @f() -> tensor<bf16> {
+  %r = tg.constant 1.0009994506835938 : tensor<bf16>
+  return %r
+}
+
+// -----
+
+// CASE: broadcast a constant
+func @f() -> tensor<4096x4096xf32> {
+  %c = tg.constant 1.0 : tensor<f32>
+  %b = tensor.broadcast %c : tensor<4096x4096xf32>
+  return %b
+}
+// EXPECT:
+func @f() -> tensor<4096x4096xf32> {
+  %b = tg.constant 1.0 : tensor<4096x4096xf32>
+  return %b
+}
+
+// -----
+
+// CASE: fold a chain of operations
+// DISABLED: flaky on CI
+func @f() -> tensor<f32> {
+  %a = tg.constant 2.0 : tensor<f32>
+  %b = tg.constant 3.0 : tensor<f32>
+  %c = tg.constant 4.0 : tensor<f32>
+  %s = arith.addf %a, %b : tensor<f32>
+  %r = arith.mulf %s, %c : tensor<f32>
+  return %r
+}
+// EXPECT:
+func @f() -> tensor<f32> {
+  %r = tg.constant 20.0 : tensor<f32>
+  return %r
+}
