@@ -1,0 +1,39 @@
+// RUN: canonicalize
+
+// CASE: nested relus collapse into one
+func @f(%x: tensor<4xf32>) -> tensor<4xf32> {
+  %a = nn.relu %x : tensor<4xf32>
+  %b = nn.relu %a : tensor<4xf32>
+  %c = nn.relu %b : tensor<4xf32>
+  return %c
+}
+// EXPECT:
+func @f(%x: tensor<4xf32>) -> tensor<4xf32> {
+  %a = nn.relu %x : tensor<4xf32>
+  return %a
+}
+
+// -----
+
+// CASE: a broadcast to the same shape is removed
+func @f(%x: tensor<4xf32>) -> tensor<4xf32> {
+  %b = tensor.broadcast %x : tensor<4xf32>
+  return %b
+}
+// EXPECT:
+func @f(%x: tensor<4xf32>) -> tensor<4xf32> {
+  return %x
+}
+
+// -----
+
+// CASE: a broadcast to a larger shape stays
+func @f(%x: tensor<4xf32>) -> tensor<2x4xf32> {
+  %b = tensor.broadcast %x : tensor<2x4xf32>
+  return %b
+}
+// EXPECT:
+func @f(%x: tensor<4xf32>) -> tensor<2x4xf32> {
+  %b = tensor.broadcast %x : tensor<2x4xf32>
+  return %b
+}

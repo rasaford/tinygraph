@@ -1,0 +1,25 @@
+cmake_minimum_required(VERSION 3.16)
+project(tinygraph CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+
+file(GLOB TG_SOURCES CONFIGURE_DEPENDS lib/*.cpp lib/Passes/*.cpp)
+add_library(tinygraph ${TG_SOURCES})
+target_include_directories(tinygraph PUBLIC include)
+target_compile_options(tinygraph PRIVATE -Wall -Wextra)
+
+foreach(tool tg-opt tg-test)
+  add_executable(${tool} tools/${tool}.cpp)
+  target_link_libraries(${tool} tinygraph)
+endforeach()
+
+enable_testing()
+file(GLOB TG_TESTS CONFIGURE_DEPENDS test/*.tg)
+foreach(test ${TG_TESTS})
+  get_filename_component(name ${test} NAME_WE)
+  add_test(NAME ${name} COMMAND tg-test ${test})
+endforeach()

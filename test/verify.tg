@@ -1,0 +1,42 @@
+// RUN: verify
+
+// CASE: a valid function passes unchanged
+func @f(%x: tensor<2x4xbf16>, %s: tensor<bf16>) -> tensor<2x4xbf16> {
+  %c = tg.constant [0.5, 1.5, 2.5, 3.5] : tensor<4xbf16>
+  %a = arith.mulf %x, %s : tensor<2x4xbf16>
+  %b = arith.addf %a, %c : tensor<2x4xbf16>
+  return %b
+}
+// EXPECT:
+func @f(%x: tensor<2x4xbf16>, %s: tensor<bf16>) -> tensor<2x4xbf16> {
+  %c = tg.constant [0.5, 1.5, 2.5, 3.5] : tensor<4xbf16>
+  %a = arith.mulf %x, %s : tensor<2x4xbf16>
+  %b = arith.addf %a, %c : tensor<2x4xbf16>
+  return %b
+}
+
+// -----
+
+// CASE: element types must match
+func @f(%x: tensor<4xf32>, %y: tensor<4xbf16>) -> tensor<4xf32> {
+  %r = arith.addf %x, %y : tensor<4xf32>
+  return %r
+}
+// EXPECT-ERROR: %y has element type bf16
+
+// -----
+
+// CASE: operands must broadcast to the result
+func @f(%x: tensor<3xf32>) -> tensor<2x4xf32> {
+  %r = nn.relu %x : tensor<2x4xf32>
+  return %r
+}
+// EXPECT-ERROR: %x does not broadcast to tensor<2x4xf32>
+
+// -----
+
+// CASE: the return value must have the function's result type
+func @f(%x: tensor<4xf32>) -> tensor<2x4xf32> {
+  return %x
+}
+// EXPECT-ERROR: returns tensor<4xf32> but the function returns tensor<2x4xf32>

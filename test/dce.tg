@@ -1,0 +1,28 @@
+// RUN: dce
+
+// CASE: unused ops are removed, including ops only dead ops used
+func @f(%x: tensor<4xf32>) -> tensor<4xf32> {
+  %c = tg.constant 2.0 : tensor<4xf32>
+  %unused = arith.mulf %x, %c : tensor<4xf32>
+  %also_unused = nn.relu %unused : tensor<4xf32>
+  %r = nn.relu %x : tensor<4xf32>
+  return %r
+}
+// EXPECT:
+func @f(%x: tensor<4xf32>) -> tensor<4xf32> {
+  %r = nn.relu %x : tensor<4xf32>
+  return %r
+}
+
+// -----
+
+// CASE: ops that are not pure stay even when unused
+func @f(%x: tensor<2xf32>) -> tensor<2xf32> {
+  %noise = random.uniform : tensor<2xf32>
+  return %x
+}
+// EXPECT:
+func @f(%x: tensor<2xf32>) -> tensor<2xf32> {
+  %noise = random.uniform : tensor<2xf32>
+  return %x
+}
